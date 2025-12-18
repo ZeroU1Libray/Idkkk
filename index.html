@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>404</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <style>
+    body {
+      margin: 0;
+      background: #0f0f0f;
+      color: #cfcfcf;
+      font-family: monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    #note {
+      opacity: 0.85;
+    }
+    #editor {
+      display: none;
+      width: 90vw;
+      max-width: 800px;
+    }
+    textarea {
+      width: 100%;
+      height: 220px;
+      background: #111;
+      color: #00ff9c;
+      border: 1px solid #333;
+      padding: 10px;
+      resize: none;
+    }
+    button {
+      margin-top: 10px;
+      padding: 8px 14px;
+      background: #222;
+      color: #fff;
+      border: 1px solid #444;
+      cursor: pointer;
+    }
+    .tiny-spot {
+      position: fixed;
+      bottom: 8px;
+      right: 8px;
+      width: 18px;
+      height: 18px;
+      background: rgba(200, 200, 200, 0.25); /* slightly gray, visible */
+      border-radius: 4px;
+      cursor: pointer;
+      touch-action: manipulation; /* mobile support */
+    }
+  </style>
+</head>
+<body>  <!-- What normal users see -->  <div id="note">404: No Script Found</div>  <!-- Hidden editor -->  <div id="editor">
+    <div>Edit Lua loadstring:</div>
+    <textarea id="lua"></textarea>
+    <button onclick="save()">Save</button>
+    <button onclick="hideEditor()">Close</button>
+  </div>  <!-- Invisible click spot -->  <div class="tiny-spot" onclick="unlock()"></div>  <script>
+    const KEY = "__lua_loader_data__";
+
+    function unlock() {
+      const pass = prompt("Access key:");
+      if (pass !== "edit") return;
+
+      document.getElementById("note").style.display = "none";
+      document.getElementById("editor").style.display = "block";
+      document.getElementById("lua").value = localStorage.getItem(KEY) || "-- put loadstring here";
+    }
+
+    function hideEditor() {
+      document.getElementById("editor").style.display = "none";
+      document.getElementById("note").style.display = "block";
+    }
+
+    function save() {
+      localStorage.setItem(KEY, document.getElementById("lua").value);
+      alert("Saved.");
+    }
+
+    // Optional: expose raw script only if ?raw=1
+    if (new URLSearchParams(location.search).get("raw") === "1") {
+      document.body.innerText = localStorage.getItem(KEY) || "404: No Script Found";
+    }
+  </script></body>
+</html>
